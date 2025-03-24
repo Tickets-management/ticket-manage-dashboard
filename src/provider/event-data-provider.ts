@@ -1,14 +1,34 @@
 import { CreateParams, CreateResult, GetListParams, GetListResult, GetOneParams, GetOneResult, Identifier, QueryFunctionContext, RaRecord, UpdateParams, UpdateResult } from 'react-admin';
 import axios from 'axios';
 
-const API_BASE_URL = "http://localhost:8080/events"
+const API_BASE_URL = "http://localhost:8080/events" 
 
 export const eventDataProvider = {
     getList: async function <RecordType extends RaRecord = any>(
       params: GetListParams & QueryFunctionContext
     ): Promise<GetListResult<RecordType>> {
       try {
-        const response = await axios.get(`${API_BASE_URL}/event/paginate`);
+        const { page, perPage } = params.pagination;
+        const { field, order } = params.sort;
+        const filters = params.filter;
+
+        const direction = order === "ASC" ? "asc" : "desc";
+
+        let url = `${API_BASE_URL}/event/paginate?page=${page-1}&size=${perPage}&sort=${field}&direction=${direction}`;
+
+        if (filters) {
+          if (filters.status) {
+            url += `&status=${filters.status}`;
+          }
+          if (filters.date) {
+            url += `&date=${filters.date}`;
+          }
+          if (filters.location) {
+            url += `&location=${filters.location}`;
+          }
+        }
+
+        const response = await axios.get(url);
         console.log("Reponse API getList:", response.data);
     
         if (!response.data || !Array.isArray(response.data.content)) {
@@ -17,7 +37,7 @@ export const eventDataProvider = {
         }
     
         const content = response.data.content.map((eventData: any) => ({
-          id: eventData.eventId, // React-Admin nécessite un champ 'id'
+          id: eventData.eventId, 
           eventId: eventData.eventId,
           date: eventData.date, 
           description: eventData.description,
@@ -25,13 +45,14 @@ export const eventDataProvider = {
           status: eventData.status,
           time: eventData.time,
           title: eventData.title,
-          id_organizer: eventData.id_organizer ? { name: eventData.id_organizer.name } : { name: "N/A" }, // Gérer le cas où id_organizer est null
+          id_organizer: eventData.id_organizer ? { name: eventData.id_organizer.name } : { name: "N/A" },
           createdAt: eventData.created_at,
+          image: eventData.image ? { name: eventData.id_image.url } : { name: "N/A" },
         }));
 
         return {
-          data: content, // Renvoi des données transformées
-          total: response.data.totalElements, // Total des événements
+          data: content,
+          total: response.data.totalElements,
         };
       } catch (error) {
         console.log("Error while fetching events data: ", error);
@@ -49,9 +70,8 @@ export const eventDataProvider = {
         
         const eventData = response.data;
     
-        // Adapter la réponse pour React-Admin
         const formattedData = {
-          id: eventData.eventId, // React-Admin exige un champ 'id'
+          id: eventData.eventId,
           eventId: eventData.eventId,
           date: eventData.date, 
           description: eventData.description,
@@ -61,6 +81,7 @@ export const eventDataProvider = {
           title: eventData.title,
           id_organizer: eventData.id_organizer ? { name: eventData.id_organizer.name } : { name: "N/A" },
           createdAt: eventData.created_at,
+          image: eventData.image ? { name: eventData.id_image.url } : { name: "N/A" },
         } as unknown as RecordType;
     
         return { data: formattedData };
@@ -101,7 +122,7 @@ export const eventDataProvider = {
     
         // Adapter la réponse pour React-Admin
         const formattedData = {
-          id: response.data.eventId, // React-Admin exige un champ 'id'
+          id: response.data.eventId,
           title: data.title || "",
           description: data.description || "",
           date: data.date || "",
@@ -141,22 +162,33 @@ export const eventDataProvider = {
         const formattedData = {
           title: params.data.title,
           description: params.data.description,
-          date: new Date(params.data.date).toISOString().split('T')[0], // YYYY-MM-DD
-          time: params.data.time + ":00", // HH:mm:ss
+          date: params.data.date ? new Date(params.data.date).toISOString().split('T')[0]:null,
+          time: params.data.time + ":00",
           location: params.data.location,
-          status: "DRAFT", // Par défaut
-          id_organizer: { eventId: params.data.organizerId } // Remplace par un ID valide de l'organisateur
+          status: "DRAFT",
+          id_organizer: { id: params.data.organizerId }
         };
         
         const response = await axios.post(`${API_BASE_URL}/event`, formattedData);
         console.log("Server response", response.data);
         
         
-        return { data: response.data }; // Assurez-vous que le backend renvoie bien un objet contenant un `id`
+        return { data: response.data };
       } catch (error) {
         console.error("Error while creating event:", error);
         throw new Error("Error creating event!");
       }
     },
+
+    updateStatus: async (eventId: number, newStatus: string) => {
+      try {
+        const response = await axios.patch(`${API_BASE_URL}/${eventId}/status`, { status: newStatus });
+        console.log("Status updated:", response.data);
+        return response.data;
+      } catch (error) {
+        throw new Error("Failed to update status");
+      }
+    }
+    
     
 };
