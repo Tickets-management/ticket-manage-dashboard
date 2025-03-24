@@ -44,7 +44,7 @@ const EventCreate = () => {
           placeholder="Title"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          className="border p-2 rounded"
+          className="border p-2 rounded "
           required
         />
         <textarea

@@ -13,6 +13,7 @@ export const EventShow = () => {
         <TextField source='title' />
         <TextField source='id_organizer.name' />
         <TextField source='createdAt' />
+        <TextField source='id_image.url' />
       </SimpleShowLayout>
     </Show>
   );

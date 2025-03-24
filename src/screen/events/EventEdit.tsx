@@ -1,4 +1,4 @@
-import { DateInput, Edit, SimpleForm, TextInput, TimeInput } from 'react-admin';
+import { DateInput, Edit, FileInput, SimpleForm, TextInput, TimeInput } from 'react-admin';
 
 export const EventEdit = () => (
     <Edit>
@@ -12,6 +12,7 @@ export const EventEdit = () => (
         <TextInput source='title' />
         <TextInput source='id_organizer.name' />
         <DateInput source='created_at' />
+        <FileInput source='id_image.url' />
       </SimpleForm>
     </Edit>
 );
