@@ -3,11 +3,11 @@ import { Button, DateInput, Edit, NumberInput, SaveButton, ShowButton, SimpleFor
 export const UserEdit = () => (
     <Edit>
       <SimpleForm>
-        <TextInput disabled label='Id' source='id' />
+        <TextInput disabled label='Id' source='idUser' />
         <TextInput source='name' />
         <TextInput source='email' />
-        <DateInput source='created_at' />
-        <TextInput source='role.role_name' />
+        <DateInput source='createdAt' />
+        <TextInput source='role' />
       </SimpleForm>
     </Edit>
 );

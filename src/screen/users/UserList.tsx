@@ -4,11 +4,11 @@ export const UserList = () => {
   return (
     <List>
       <Datagrid>
-        <TextField source='id' />
+        <TextField source='idUser' />
         <TextField source='name' />
         <TextField source='email' />
-        <DateField source='created_at' />
-        <TextField source='role.role_name' />
+        <DateField source='createdAt' />
+        <TextField source='role' />
       </Datagrid>
     </List>
   );
