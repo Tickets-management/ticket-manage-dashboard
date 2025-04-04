@@ -2,7 +2,7 @@ import { Datagrid, DateField, List, TextField } from 'react-admin';
 
 export const UserList = () => {
   return (
-    <List>
+    <List sx={{width: 100}}>
       <Datagrid>
         <TextField source='idUser' />
         <TextField source='name' />

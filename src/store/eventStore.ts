@@ -41,12 +41,11 @@ export const useEventStore = create<EventFormState>((set, get) => ({
 
   updateStatus: async (eventId, newStatus, dataProvider) => {
     try {
-      console.log(`🔄 Tentative de mise à jour : eventId=${eventId}, newStatus=${newStatus}`);
-  
+      
       await dataProvider.update('events', {
         id: eventId,
         data: { status: newStatus }, 
-        previousData: {}, // Ajout obligatoire pour react-admin
+        previousData: {},
       });
   
       set((state) => ({
@@ -55,7 +54,6 @@ export const useEventStore = create<EventFormState>((set, get) => ({
   
       console.log(`✅ Mise à jour réussie pour eventId=${eventId}, status=${newStatus}`);
     } catch (error) {
-      console.error("❌ Erreur lors de la mise à jour du statut :", error);
       alert("Erreur lors de la mise à jour du statut !");
     }
   },

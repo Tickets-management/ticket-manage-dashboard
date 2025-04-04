@@ -25,6 +25,8 @@ import {
 
 import { eventDataProvider } from './provider/event-data-provider';
 import { userDataProvider } from './provider/user-data-provider';
+import { ticketDataProvider } from './provider/ticket-data-provider'
+import { reservationDataProvider } from './provider/reservation-data-provider'
 
 const getDataProvider = (resource: string) => {
     switch (resource) {
@@ -32,6 +34,10 @@ const getDataProvider = (resource: string) => {
         return userDataProvider;
       case 'events':
         return eventDataProvider;
+      case 'reservations':
+        return reservationDataProvider;
+      case 'tickets':
+        return ticketDataProvider;
       default:
         throw new Error('No data provider');
     }
