@@ -13,6 +13,7 @@ import {
 } from 'react-admin';
 import { http } from '../api/http';
 import { getCurrentAdminId } from './current-admin';
+import { inDateRange, matchesText, sortAndPaginate } from './list-utils';
 
 export type EventStatus = 'Draft' | 'Published' | 'Canceled';
 
@@ -51,26 +52,24 @@ const toRecord = (event: EventSummary) => ({
 });
 
 export const eventDataProvider = {
-  /** Liste paginée, triée et filtrable (statut, lieu, titre) */
+  /** Liste filtrable (recherche, statut, lieu, période) ; tri et pagination dans le navigateur */
   getList: async (params: GetListParams): Promise<GetListResult> => {
-    const { page = 1, perPage = 10 } = params.pagination ?? {};
-    const { field = 'date', order = 'ASC' } = params.sort ?? {};
-    const { status, location, q } = params.filter ?? {};
-
     const { data } = await http.get<Page<EventSummary>>('/events/all/page', {
-      params: {
-        page: page - 1,
-        size: perPage,
-        // les champs affichés n'existent pas tous côté API
-        sortBy: field === 'id' || field === 'organizer' ? 'eventId' : field,
-        direction: order.toLowerCase(),
-        status: status || undefined,
-        location: location || undefined,
-        title: q || undefined,
-      },
+      params: { page: 0, size: 1000, sortBy: 'date', direction: 'asc' },
     });
+    const { q, status, location, date_gte, date_lte } = params.filter ?? {};
 
-    return { data: data.content.map(toRecord), total: data.totalElements };
+    const events = data.content
+      .map(toRecord)
+      .filter(
+        (event) =>
+          matchesText(q, event.title, event.location, event.description) &&
+          (!status || event.status === status) &&
+          matchesText(location, event.location) &&
+          inDateRange(event.date, date_gte, date_lte),
+      );
+
+    return sortAndPaginate(events, params);
   },
 
   getOne: async (params: GetOneParams): Promise<GetOneResult> => {

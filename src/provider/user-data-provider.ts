@@ -10,6 +10,7 @@ import {
   UpdateResult,
 } from 'react-admin';
 import { http } from '../api/http';
+import { inDateRange, matchesText, sortAndPaginate } from './list-utils';
 
 export type Role = 'ADMIN' | 'USER';
 
@@ -27,22 +28,23 @@ interface Page<T> {
 }
 
 export const userDataProvider = {
-  /** Liste paginée, avec recherche par nom (filtre q) */
+  /** Liste filtrable (recherche nom/email, rôle, date d'inscription) ; tri et pagination dans le navigateur */
   getList: async (params: GetListParams): Promise<GetListResult> => {
-    const { page = 1, perPage = 10 } = params.pagination ?? {};
-    const { field = 'idUser', order = 'ASC' } = params.sort ?? {};
-    const query = {
-      page: page - 1,
-      size: perPage,
-      sortBy: field === 'id' ? 'idUser' : field,
-      direction: order.toLowerCase(),
-    };
+    const { data } = await http.get<Page<User>>('/users/admin/paginate', {
+      params: { page: 0, size: 1000, sortBy: 'idUser', direction: 'asc' },
+    });
+    const { q, role, createdAt_gte, createdAt_lte } = params.filter ?? {};
 
-    const { data } = params.filter?.q
-      ? await http.get<Page<User>>('/users/admin/search', { params: { ...query, name: params.filter.q } })
-      : await http.get<Page<User>>('/users/admin/paginate', { params: query });
+    const users = data.content
+      .map((user) => ({ ...user, id: user.idUser }))
+      .filter(
+        (user) =>
+          matchesText(q, user.name, user.email) &&
+          (!role || user.role === role) &&
+          inDateRange(user.createdAt, createdAt_gte, createdAt_lte),
+      );
 
-    return { data: data.content.map((user) => ({ ...user, id: user.idUser })), total: data.totalElements };
+    return sortAndPaginate(users, params);
   },
 
   getOne: async (params: GetOneParams): Promise<GetOneResult> => {
