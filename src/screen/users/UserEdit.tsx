@@ -1,13 +1,14 @@
-import { Button, DateInput, Edit, NumberInput, SaveButton, ShowButton, SimpleForm, TextInput, Toolbar, TopToolbar } from 'react-admin';
+import { DateField, Edit, required, SelectInput, SimpleForm, TextField } from 'react-admin';
+import { ROLE_CHOICES } from './userRole';
 
+/** Seul le rôle est modifiable : le nom et l'email appartiennent à l'utilisateur */
 export const UserEdit = () => (
-    <Edit>
-      <SimpleForm>
-        <TextInput disabled label='Id' source='idUser' />
-        <TextInput source='name' />
-        <TextInput source='email' />
-        <DateInput source='createdAt' />
-        <TextInput source='role' />
-      </SimpleForm>
-    </Edit>
+  <Edit mutationMode="pessimistic">
+    <SimpleForm>
+      <TextField source="name" label="Nom" />
+      <TextField source="email" label="Email" />
+      <DateField source="createdAt" label="Inscrit le" />
+      <SelectInput source="role" label="Rôle" choices={ROLE_CHOICES} validate={required()} />
+    </SimpleForm>
+  </Edit>
 );

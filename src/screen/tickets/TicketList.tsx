@@ -1,17 +1,16 @@
-import { List, Datagrid, TextField, NumberField, BooleanField, EditButton, useRecordContext } from "react-admin";
+import { Datagrid, EditButton, List, NumberField, TextField } from 'react-admin';
+
+const ariary = { style: 'currency', currency: 'MGA', maximumFractionDigits: 0 } as const;
 
 export const TicketList = () => (
-  <List>
-    <Datagrid>
-      <TextField source="eventId" label="Event ID" />
-      <TextField source="eventTitle" label="Event Name" />
-      <TextField source="ticketId" label="Ticket ID" />
-      <TextField source="type" label="Ticket Type" />
-      <NumberField source="price" label="Price (€)" />
-      <NumberField source="availableQuantity" label="Availability" />
-      <NumberField source="maxPerUser" label="Purchase Limit" />
-      <NumberField source="soldQuantity" label="Tickets Sold" />
-      <BooleanField source="isActive" label="Active ?" />
+  <List sort={{ field: 'eventTitle', order: 'ASC' }}>
+    <Datagrid rowClick="show">
+      <TextField source="eventTitle" label="Événement" />
+      <TextField source="type" label="Type" />
+      <NumberField source="price" label="Prix" options={ariary} />
+      <NumberField source="availableQuantity" label="Disponibles" />
+      <NumberField source="maxPerUser" label="Limite / personne" />
+      <NumberField source="soldQuantity" label="Vendus" />
       <EditButton />
     </Datagrid>
   </List>

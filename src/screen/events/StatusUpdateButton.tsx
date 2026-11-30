@@ -1,28 +1,46 @@
-import { useDataProvider } from "react-admin";
-import { useEventStore } from "../../store/eventStore";
+import { Button, useNotify, useRecordContext, useRefresh, useUpdate } from 'react-admin';
+import type { EventStatus } from '../../provider/event-data-provider';
 
-const StatusUpdateButton = ({ eventId, initialStatus }: { eventId: number, initialStatus: string }) => {
-  const { statuses, updateStatus } = useEventStore();
-  const dataProvider = useDataProvider(); // Récupération du dataProvider
-  const currentStatus = statuses[eventId] || initialStatus;
+/** Publier ou annuler un événement depuis la liste (PATCH /events/{id}/status) */
+const StatusUpdateButton = (_props: { label?: string }) => {
+  const record = useRecordContext<{ id: number; status: EventStatus }>();
+  const [update, { isPending }] = useUpdate();
+  const notify = useNotify();
+  const refresh = useRefresh();
+
+  if (!record) return null;
+
+  const changeStatus = (status: EventStatus) => (event: React.MouseEvent) => {
+    event.stopPropagation(); // ne pas ouvrir la fiche de l'événement
+    update(
+      'events',
+      { id: record.id, data: { status }, previousData: record },
+      {
+        mutationMode: 'pessimistic',
+        onSuccess: () => {
+          notify(status === 'Published' ? 'Événement publié' : 'Événement annulé', { type: 'success' });
+          refresh();
+        },
+        onError: (error) => notify((error as Error).message, { type: 'error' }),
+      },
+    );
+  };
 
   return (
-    <div className="flex gap-2">
-      <button 
-        onClick={() => updateStatus(eventId, "Published", dataProvider)} // Passe dataProvider ici
-        disabled={currentStatus === "Publised"}
-        className="bg-green-500 text-white px-2 py-1 rounded disabled:opacity-50"
-      >
-        Published
-      </button>
-      <button 
-        onClick={() => updateStatus(eventId, "Canceled", dataProvider)} // Passe dataProvider ici
-        disabled={currentStatus === "Canceled"}
-        className="bg-red-500 text-white px-2 py-1 rounded disabled:opacity-50"
-      >
-        Canceled
-      </button>
-    </div>
+    <>
+      <Button
+        label="Publier"
+        color="success"
+        disabled={isPending || record.status === 'Published'}
+        onClick={changeStatus('Published')}
+      />
+      <Button
+        label="Annuler"
+        color="error"
+        disabled={isPending || record.status === 'Canceled'}
+        onClick={changeStatus('Canceled')}
+      />
+    </>
   );
 };
 

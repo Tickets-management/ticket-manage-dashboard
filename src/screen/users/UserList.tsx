@@ -1,15 +1,16 @@
-import { Datagrid, DateField, List, TextField } from 'react-admin';
+import { Datagrid, DateField, List, SelectField, TextField, TextInput } from 'react-admin';
+import { ROLE_CHOICES } from './userRole';
 
-export const UserList = () => {
-  return (
-    <List sx={{width: 100}}>
-      <Datagrid>
-        <TextField source='idUser' />
-        <TextField source='name' />
-        <TextField source='email' />
-        <DateField source='createdAt' />
-        <TextField source='role' />
-      </Datagrid>
-    </List>
-  );
-};
+const userFilters = [<TextInput key="q" source="q" label="Rechercher un nom" alwaysOn />];
+
+export const UserList = () => (
+  <List filters={userFilters} sort={{ field: 'idUser', order: 'ASC' }}>
+    <Datagrid rowClick="show">
+      <TextField source="idUser" label="ID" />
+      <TextField source="name" label="Nom" />
+      <TextField source="email" label="Email" />
+      <DateField source="createdAt" label="Inscrit le" />
+      <SelectField source="role" label="Rôle" choices={ROLE_CHOICES} />
+    </Datagrid>
+  </List>
+);

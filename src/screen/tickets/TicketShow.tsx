@@ -1,15 +1,16 @@
-import { TextField, NumberField, BooleanField, EditButton, Show, SimpleShowLayout } from "react-admin";
+import { EditButton, NumberField, Show, SimpleShowLayout, TextField, TopToolbar } from 'react-admin';
+
+const ariary = { style: 'currency', currency: 'MGA', maximumFractionDigits: 0 } as const;
 
 export const TicketShow = () => (
-  <Show>
+  <Show actions={<TopToolbar><EditButton /></TopToolbar>}>
     <SimpleShowLayout>
-      <TextField source="ticketId"/>
-      <TextField source="type" label="ticket type" />
-      <NumberField source="price" label="Price (€)" />
-      <NumberField source="availableQuantity" label="Availability" />
-      <NumberField source="maxPerUser" label="PurchaseLimit" />
-      <BooleanField source="ticketSales.soldQuantity" label="Actif ?" />
-      <EditButton />
+      <TextField source="ticketId" label="ID" />
+      <TextField source="type" label="Type" />
+      <NumberField source="price" label="Prix" options={ariary} />
+      <NumberField source="availableQuantity" label="Disponibles" />
+      <NumberField source="maxPerUser" label="Limite / personne" />
+      <NumberField source="soldQuantity" label="Vendus" />
     </SimpleShowLayout>
   </Show>
 );
