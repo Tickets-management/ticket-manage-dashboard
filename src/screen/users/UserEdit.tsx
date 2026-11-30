@@ -7,7 +7,7 @@ export const UserEdit = () => (
     <SimpleForm>
       <TextField source="name" label="Nom" />
       <TextField source="email" label="Email" />
-      <DateField source="createdAt" label="Inscrit le" />
+      <DateField source="createdAt" label="Inscrit le" locales="fr-FR" />
       <SelectInput source="role" label="Rôle" choices={ROLE_CHOICES} validate={required()} />
     </SimpleForm>
   </Edit>
