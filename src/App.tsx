@@ -2,6 +2,7 @@ import { Admin, Resource } from 'react-admin';
 
 import { dataProvider } from './data-provider';
 import authProvider from './provider/auth-provider';
+import { i18nProvider } from './i18n/i18n-provider';
 import { UserList } from './screen/users/UserList';
 import { UserShow } from './screen/users/UserShow';
 import { UserEdit } from './screen/users/UserEdit';
@@ -18,7 +19,13 @@ import { TicketEdit } from './screen/tickets/TicketEdit';
 
 function App() {
   return (
-    <Admin title="Tickets Manage" dataProvider={dataProvider} authProvider={authProvider} requireAuth>
+    <Admin
+      title="Tickets Manage"
+      dataProvider={dataProvider}
+      authProvider={authProvider}
+      i18nProvider={i18nProvider}
+      requireAuth
+    >
       <Resource name="events" options={{ label: 'Événements' }} list={EventList} show={EventShow} edit={EventEdit} create={EventCreate} />
       <Resource name="tickets" options={{ label: 'Billets' }} list={TicketList} show={TicketShow} edit={TicketEdit} />
       <Resource name="reservations" options={{ label: 'Réservations' }} list={ReservationList} show={ReservationShow} edit={ReservationEdit} />
