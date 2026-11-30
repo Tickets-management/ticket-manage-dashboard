@@ -147,6 +147,19 @@ const shared = (mode: 'light' | 'dark'): RaThemeOptions => {
           },
         },
       },
+      RaFilterForm: {
+        styleOverrides: {
+          root: {
+            // les filtres sont posés sur le fond de page : on leur donne le fond des cartes
+            alignItems: 'flex-end',
+            columnGap: 12,
+            '& .MuiFilledInput-root, & .MuiFilledInput-root:hover, & .MuiFilledInput-root.Mui-focused': {
+              backgroundColor: dark ? horizon.cardDark : '#ffffff',
+            },
+            '& .MuiFilledInput-root': { boxShadow: dark ? 'none' : cardShadow },
+          },
+        },
+      },
       RaLayout: {
         styleOverrides: {
           root: {
