@@ -1,15 +1,14 @@
-import { Show, SimpleShowLayout, TextField, DateField } from 'react-admin';
+import { DateField, SelectField, Show, SimpleShowLayout, TextField } from 'react-admin';
+import { ROLE_CHOICES } from './userRole';
 
-export const UserShow = () => {
-  return (
-    <Show>
-      <SimpleShowLayout>
-        <TextField source='idUser' />
-        <TextField source='name' />
-        <TextField source='email' />
-        <DateField source='createdAt' />
-        <TextField source='role' />
-      </SimpleShowLayout>
-    </Show>
-  );
-};
+export const UserShow = () => (
+  <Show>
+    <SimpleShowLayout>
+      <TextField source="idUser" label="ID" />
+      <TextField source="name" label="Nom" />
+      <TextField source="email" label="Email" />
+      <DateField source="createdAt" label="Inscrit le" showTime />
+      <SelectField source="role" label="Rôle" choices={ROLE_CHOICES} />
+    </SimpleShowLayout>
+  </Show>
+);
