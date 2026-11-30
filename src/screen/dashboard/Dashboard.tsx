@@ -7,6 +7,7 @@ import PaymentsIcon from '@mui/icons-material/Payments';
 import { Link, Title, useCreatePath } from 'react-admin';
 import { StatCard } from './StatCard';
 import { RankedBarChart } from './RankedBarChart';
+import { BookingsTrendChart } from './BookingsTrendChart';
 import { useDashboardStats } from './useDashboardStats';
 import { RESERVATION_STATUS_CHOICES } from '../reservations/reservationStatus';
 
@@ -72,16 +73,8 @@ export const Dashboard = () => {
       </Box>
 
       <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', lg: '3fr 2fr' } }}>
-        <ChartCard title="Places restantes" subtitle="Par événement, tous types de billets confondus">
-          {loading ? (
-            <Skeleton variant="rounded" height={220} />
-          ) : (
-            <RankedBarChart
-              data={stats?.remainingByEvent ?? []}
-              unit="places"
-              emptyText="Aucune place en vente pour le moment"
-            />
-          )}
+        <ChartCard title="Évolution des réservations" subtitle="Montant réservé cumulé, hors réservations annulées">
+          {loading ? <Skeleton variant="rounded" height={300} /> : <BookingsTrendChart bookings={stats?.bookings ?? []} />}
         </ChartCard>
 
         <ChartCard title="Réservations par statut" subtitle="Toutes les réservations enregistrées">

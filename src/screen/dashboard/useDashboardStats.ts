@@ -19,6 +19,7 @@ interface GroupedTickets {
 }
 
 interface Reservation {
+  reservationDate: string;
   ticketQuantity: number;
   status: ReservationStatus;
   ticket?: { price?: number } | null;
@@ -38,7 +39,8 @@ export interface DashboardStats {
   users: number;
   /** Montant des réservations en attente ou validées, en ariary */
   bookedAmount: number;
-  remainingByEvent: { name: string; value: number }[];
+  /** Réservations non annulées, pour la courbe d'évolution (date locale AAAA-MM-JJ) */
+  bookings: { day: string; amount: number; seats: number }[];
   reservationsByStatus: { status: ReservationStatus; value: number }[];
   upcomingEvents: EventSummary[];
 }
@@ -46,6 +48,10 @@ export interface DashboardStats {
 /** Ordre naturel des statuts de réservation (du plus récent au plus ancien dans le cycle de vie) */
 const RESERVATION_STATUSES: ReservationStatus[] = ['Pending', 'Validated', 'Rejected', 'Archived'];
 const ACTIVE: ReservationStatus[] = ['Pending', 'Validated'];
+
+/** Date locale au format AAAA-MM-JJ (le fuseau du navigateur, pas UTC) */
+export const localDay = (date: Date) =>
+  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 
 const count = (path: string) => http.get<number>(path).then((response) => response.data);
 
@@ -83,7 +89,13 @@ async function loadStats(): Promise<DashboardStats> {
     bookedAmount: reservations
       .filter((reservation) => ACTIVE.includes(reservation.status))
       .reduce((sum, reservation) => sum + reservation.ticketQuantity * (reservation.ticket?.price ?? 0), 0),
-    remainingByEvent,
+    bookings: reservations
+      .filter((reservation) => reservation.status !== 'Rejected')
+      .map((reservation) => ({
+        day: localDay(new Date(reservation.reservationDate)),
+        amount: reservation.ticketQuantity * (reservation.ticket?.price ?? 0),
+        seats: reservation.ticketQuantity,
+      })),
     reservationsByStatus: RESERVATION_STATUSES.map((status) => ({
       status,
       value: reservations.filter((reservation) => reservation.status === status).length,

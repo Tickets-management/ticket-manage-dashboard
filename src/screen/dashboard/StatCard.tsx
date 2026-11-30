@@ -13,7 +13,17 @@ interface StatCardProps {
 /** Tuile d'indicateur : un chiffre, son libellé, et un détail facultatif */
 export const StatCard = ({ icon, label, value, detail, loading }: StatCardProps) => (
   <Card sx={{ height: '100%' }}>
-    <CardContent sx={{ display: 'flex', gap: { xs: 1.5, sm: 2 }, alignItems: 'center', p: { xs: 1.5, sm: 2.5 }, '&:last-child': { pb: { xs: 1.5, sm: 2.5 } } }}>
+    <CardContent
+      sx={{
+        display: 'flex',
+        // sur mobile, icône au-dessus du texte pour laisser toute la largeur au chiffre
+        flexDirection: { xs: 'column', sm: 'row' },
+        gap: { xs: 1, sm: 2 },
+        alignItems: { xs: 'flex-start', sm: 'center' },
+        p: { xs: 1.5, sm: 2.5 },
+        '&:last-child': { pb: { xs: 1.5, sm: 2.5 } },
+      }}
+    >
       <Box
         aria-hidden
         sx={{
