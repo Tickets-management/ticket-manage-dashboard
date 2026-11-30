@@ -1,7 +1,7 @@
 import { CreateParams, CreateResult, GetListParams, GetListResult, GetOneParams, GetOneResult, Identifier, QueryFunctionContext, RaRecord, UpdateParams, UpdateResult } from 'react-admin';
-import axios from 'axios';
+import { http } from '../api/http';
 
-const API_BASE_URL = "http://localhost:8080/events" 
+const EVENTS = '/events';
 
 export const eventDataProvider = {
     getList: async function <RecordType extends RaRecord = any>(
@@ -14,7 +14,7 @@ export const eventDataProvider = {
 
         const direction = order === "ASC" ? "asc" : "desc";
 
-        let url = `${API_BASE_URL}/event/paginate?page=${page-1}&size=${perPage}&sort=${field}&direction=${direction}`;
+        let url = `${EVENTS}/event/paginate?page=${page-1}&size=${perPage}&sort=${field}&direction=${direction}`;
 
         if (filters) {
           if (filters.status) {
@@ -28,7 +28,7 @@ export const eventDataProvider = {
           }
         }
 
-        const response = await axios.get(url);
+        const response = await http.get(url);
         console.log("Reponse API getList:", response.data);
     
         if (!response.data || !Array.isArray(response.data.content)) {
@@ -66,7 +66,7 @@ export const eventDataProvider = {
     ): Promise<GetOneResult<RecordType>> {
       try {
         const { id } = params;
-        const response = await axios.get(`${API_BASE_URL}/event/${id}`);
+        const response = await http.get(`${EVENTS}/event/${id}`);
         
         const eventData = response.data;
     
@@ -111,7 +111,7 @@ export const eventDataProvider = {
         
           
     
-        const response = await axios.put(`${API_BASE_URL}/${id}`, requestBody,
+        const response = await http.put(`${EVENTS}/${id}`, requestBody,
           {
             headers: { "Content-Type": "application/json", }
           },
@@ -146,7 +146,7 @@ export const eventDataProvider = {
       params: { id: string | number }
     ): Promise<{ data: RecordType }> {
       try {
-        await axios.delete(`${API_BASE_URL}/${params.id}`);
+        await http.delete(`${EVENTS}/${params.id}`);
     
         return { data: { id: params.id } as RecordType };
       } catch (error) {
@@ -169,7 +169,7 @@ export const eventDataProvider = {
           id_organizer: { id: params.data.organizerId }
         };
         
-        const response = await axios.post(`${API_BASE_URL}/event`, formattedData);
+        const response = await http.post(`${EVENTS}/event`, formattedData);
         console.log("Server response", response.data);
         
         
@@ -182,7 +182,7 @@ export const eventDataProvider = {
 
     updateStatus: async (eventId: number, newStatus: string) => {
       try {
-        const response = await axios.patch(`${API_BASE_URL}/${eventId}/status`, { status: newStatus });
+        const response = await http.patch(`${EVENTS}/${eventId}/status`, { status: newStatus });
         console.log("Status updated:", response.data);
         return response.data;
       } catch (error) {

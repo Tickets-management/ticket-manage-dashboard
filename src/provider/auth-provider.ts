@@ -1,71 +1,71 @@
-// authProvider.ts
-import { AuthProvider } from 'react-admin';
+import { AuthProvider, HttpError } from 'react-admin';
+import { http } from '../api/http';
+import { clearToken, decodeToken, getToken, hasValidToken, saveToken } from '../api/session';
 
-// Type des données nécessaires pour se connecter (username et password)
 interface LoginParams {
   username: string;
   password: string;
 }
 
-// Type de la réponse du backend lors de la connexion (ici, le token JWT)
+/** Réponse de POST /users/login */
 interface LoginResponse {
   token: string;
+  tokenType: string;
+  expiresIn: number;
+  role: 'ADMIN' | 'USER';
 }
 
 const authProvider: AuthProvider = {
-  login: async ({ username, password }: LoginParams): Promise<void> => {
+  login: async ({ username, password }: LoginParams) => {
     try {
-      const response = await fetch('http://localhost:8080/users/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username, password }),
-      });
+      const { data } = await http.post<LoginResponse>('/users/login', { email: username, password });
 
-      if (!response.ok) {
-        throw new Error('Invalid credentials');
+      // le dashboard est réservé aux administrateurs
+      if (data.role !== 'ADMIN') {
+        throw new Error('Accès réservé aux administrateurs');
       }
-
-      const { token }: LoginResponse = await response.json();
-
-      // Sauvegarde le token dans le localStorage
-      localStorage.setItem('auth_token', token);
+      saveToken(data.token);
     } catch (error) {
-      throw new Error(error instanceof Error ? error.message : 'An error occurred');
+      if (error instanceof HttpError && error.status === 401) {
+        throw new Error('Email ou mot de passe incorrect');
+      }
+      throw error;
     }
   },
 
-  logout: (): Promise<void> => {
-    // Supprimer le token du localStorage
-    localStorage.removeItem('auth_token');
+  logout: () => {
+    clearToken();
     return Promise.resolve();
   },
 
-  checkAuth: (): Promise<void> => {
-    // Vérifier si un token est présent dans le localStorage
-    return localStorage.getItem('auth_token') 
-      ? Promise.resolve() 
-      : Promise.reject('You must be logged in');
-  },
-
-  checkError: (error: any): Promise<void> => {
-    // Logique pour vérifier les erreurs (adaptable selon ton backend)
-    return Promise.resolve();
-  },
-
-  getPermissions: (): Promise<void> => {
-    // Récupérer et vérifier les permissions depuis le token
-    const token = localStorage.getItem('auth_token');
-    if (!token) return Promise.reject('You must be logged in');
-
-    try {
-      const decodedToken = JSON.parse(atob(token.split('.')[1])); // Décodage du token JWT
-      return decodedToken.role === 'ADMIN' 
-        ? Promise.resolve() 
-        : Promise.reject('You are not authorized');
-    } catch (error) {
-      return Promise.reject('Error decoding the token');
+  checkAuth: () => {
+    if (hasValidToken()) {
+      return Promise.resolve();
     }
-  }
+    clearToken();
+    return Promise.reject({ message: 'Session expirée, veuillez vous reconnecter' });
+  },
+
+  /** Jeton refusé par l'API (expiré, invalide) : retour à la page de connexion. */
+  checkError: (error: { status?: number }) => {
+    if (error?.status === 401) {
+      clearToken();
+      return Promise.reject();
+    }
+    return Promise.resolve();
+  },
+
+  getPermissions: () => {
+    const token = getToken();
+    const role = token ? decodeToken(token)?.role : undefined;
+    return role ? Promise.resolve(role) : Promise.reject();
+  },
+
+  getIdentity: () => {
+    const token = getToken();
+    const email = token ? decodeToken(token)?.sub : undefined;
+    return email ? Promise.resolve({ id: email, fullName: email }) : Promise.reject();
+  },
 };
 
 export default authProvider;

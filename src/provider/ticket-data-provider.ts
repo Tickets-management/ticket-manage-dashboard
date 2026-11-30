@@ -10,16 +10,8 @@ import {
     UpdateParams, 
     UpdateResult 
 } from 'react-admin';
-import axios from 'axios';
+import { http } from '../api/http';
 
-const API_BASE_URL = "http://localhost:8080/tickets";
-
-const apiTickets = axios.create({
-    baseURL: API_BASE_URL,
-    headers: {
-        "Content-Type": "application/json",
-    },
-});
 
 interface TicketSales {
     ticketSalesId: number;
@@ -45,7 +37,7 @@ export const ticketDataProvider = {
     getList: async function <RecordType extends RaRecord = any>(
         params: GetListParams & QueryFunctionContext
     ): Promise<GetListResult<RecordType>> {
-        const { data } = await apiTickets.get<RecordType[]>("/events/grouped");
+        const { data } = await http.get<RecordType[]>("/tickets/events/grouped");
 
         if (!Array.isArray(data)) {
             throw new Error("Format de données incorrect, une liste était attendue !");
@@ -76,7 +68,7 @@ export const ticketDataProvider = {
         params: GetOneParams<RecordType> & QueryFunctionContext
     ): Promise<GetOneResult<RecordType>> {
         const { id } = params;
-        const { data } = await apiTickets.get<RecordType>(`/ticket/${id}`);
+        const { data } = await http.get<RecordType>(`/tickets/ticket/${id}`);
 
         return { data: { ...data, id: data.ticketId } };
     },
@@ -88,7 +80,7 @@ export const ticketDataProvider = {
         const { price, availableQuantity, maxPerUser } = data;
         
         // Mise à jour via le backend
-        await apiTickets.put(`/${id}`, {
+        await http.put(`/tickets/${id}`, {
             price,
             availableQuantity,
             maxPerUser
@@ -104,7 +96,7 @@ export const ticketDataProvider = {
         const { isActive } = data;
         
         // Toggle de la disponibilité du billet via le backend
-        await apiTickets.put(`/${id}/toggle`, { isAvailable: isActive });
+        await http.put(`/tickets/${id}/toggle`, { isAvailable: isActive });
 
         return { data: { id, ...data } };
     },
@@ -113,7 +105,7 @@ export const ticketDataProvider = {
         params: DeleteParams<RecordType>
     ): Promise<DeleteResult<RecordType>> {
         const { id } = params;
-        await apiTickets.delete(`/${id}`);
+        await http.delete(`/tickets/${id}`);
 
         return { data: { id } };
     }

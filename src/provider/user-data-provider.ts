@@ -10,16 +10,8 @@ import {
     UpdateParams, 
     UpdateResult 
 } from 'react-admin';
-import axios from 'axios';
+import { http } from '../api/http';
 
-const API_BASE_URL = "http://localhost:8080/users";
-
-const apiUsers = axios.create({
-    baseURL: API_BASE_URL,
-    headers: {
-      "Content-Type": "application/json",
-    },
-});
 
 export const userDataProvider = {
     getList: async function <RecordType extends RaRecord = any>(
@@ -28,7 +20,7 @@ export const userDataProvider = {
         const { page, perPage } = params.pagination;
         const { field, order } = params.sort;
 
-        const { data } = await apiUsers.get<{ content: RecordType[]; totalElements: number }>("/admin/paginate", {
+        const { data } = await http.get<{ content: RecordType[]; totalElements: number }>("/users/admin/paginate", {
             params: {
                 page: page - 1,
                 size: perPage,
@@ -49,7 +41,7 @@ export const userDataProvider = {
         params: GetOneParams<RecordType> & QueryFunctionContext
     ): Promise<GetOneResult<RecordType>> {
         const { id } = params;
-        const { data } = await apiUsers.get<RecordType>(`/admin/${id}`);
+        const { data } = await http.get<RecordType>(`/users/admin/${id}`);
 
         return { data: { ...data, id: data.idUser } };
     },
@@ -63,7 +55,7 @@ export const userDataProvider = {
             throw new Error("Le rôle est requis pour la mise à jour !");
         }
     
-        await apiUsers.put(`/admin/${id}/role`, null, {
+        await http.put(`/users/admin/${id}/role`, null, {
             params: { role: data.role }
         });
     
@@ -74,7 +66,7 @@ export const userDataProvider = {
         params: DeleteParams<RecordType>
     ): Promise<DeleteResult<RecordType>> {
         const { id } = params;
-        await apiUsers.delete(`/admin/${id}`);
+        await http.delete(`/users/admin/${id}`);
 
         return { data: { id } };
     }

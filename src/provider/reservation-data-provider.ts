@@ -10,16 +10,8 @@ import {
     UpdateParams, 
     UpdateResult 
 } from 'react-admin';
-import axios from 'axios';
+import { http } from '../api/http';
 
-const API_BASE_URL = "http://localhost:8080/reservation";
-
-const apiReservations = axios.create({
-    baseURL: API_BASE_URL,
-    headers: {
-      "Content-Type": "application/json",
-    },
-});
 
 export const reservationDataProvider = {
     getList: async function <RecordType extends RaRecord = any>(
@@ -28,7 +20,7 @@ export const reservationDataProvider = {
         const { page, perPage } = params.pagination;
         const { field, order } = params.sort;
 
-        const { data } = await apiReservations.get<{ content: RecordType[]; totalElements: number }>("/reservations", {
+        const { data } = await http.get<{ content: RecordType[]; totalElements: number }>("/reservation/reservations", {
             params: {
                 page: page - 1,
                 size: perPage,
@@ -49,7 +41,7 @@ export const reservationDataProvider = {
         params: GetOneParams<RecordType> & QueryFunctionContext
     ): Promise<GetOneResult<RecordType>> {
         const { id } = params;
-        const { data } = await apiReservations.get<RecordType>(`/${id}`);
+        const { data } = await http.get<RecordType>(`/reservation/${id}`);
 
         return { data: { ...data, id: data.reservationId } };
     },
@@ -63,7 +55,7 @@ export const reservationDataProvider = {
             throw new Error("Status required for update!");
         }
     
-        await apiReservations.put(`/admin/${id}/status`, null, {
+        await http.put(`/reservation/admin/${id}/status`, null, {
             params: { status: data.status }
         });
     
@@ -74,7 +66,7 @@ export const reservationDataProvider = {
         params: DeleteParams<RecordType>
     ): Promise<DeleteResult<RecordType>> {
         const { id } = params;
-        await apiReservations.delete(`/${id}`);
+        await http.delete(`/reservation/${id}`);
 
         return { data: { id } };
     }
