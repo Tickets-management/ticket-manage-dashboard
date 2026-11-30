@@ -12,13 +12,15 @@
   "dependencies": {
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
-    "@mui/material": "^6.5.0",
+    "@mui/icons-material": "~9.5.0",
+    "@mui/material": "~9.5.0",
     "axios": "^1.21.1",
     "ra-i18n-polyglot": "^5.15.7",
     "ra-language-french": "^5.15.7",
     "react": "^19.3.1",
     "react-admin": "^5.15.7",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "recharts": "~3.10.1"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",

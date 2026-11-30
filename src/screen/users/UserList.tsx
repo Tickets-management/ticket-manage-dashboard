@@ -9,7 +9,7 @@ export const UserList = () => (
       <TextField source="idUser" label="ID" />
       <TextField source="name" label="Nom" />
       <TextField source="email" label="Email" />
-      <DateField source="createdAt" label="Inscrit le" />
+      <DateField source="createdAt" label="Inscrit le" locales="fr-FR" />
       <SelectField source="role" label="Rôle" choices={ROLE_CHOICES} />
     </Datagrid>
   </List>

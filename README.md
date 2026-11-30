@@ -24,11 +24,17 @@ des réservations et des utilisateurs. Il consomme l'API REST
 - **Billets** : prix en ariary, places disponibles, limite par personne, billets vendus ; modification.
 - **Réservations** : liste triable, changement de statut (en attente, validée, annulée, archivée).
 - **Utilisateurs** : liste, recherche par nom, changement de rôle.
-- Interface en **français**.
+- **Tableau de bord** : indicateurs clés (événements, places en vente, réservations, montant réservé, utilisateurs),
+  places restantes par événement, réservations par statut, prochains événements publiés.
+- **Mode clair et mode sombre**, interface en **français**, utilisable sur mobile.
 
 ## Stack
 
-React 19 · TypeScript · Vite · React Admin 5 · Material UI · axios · ESLint · GitHub Actions · Render
+React 19 · TypeScript · Vite · React Admin 5 · Material UI · Recharts · axios · ESLint · GitHub Actions · Render
+
+Le design s'inspire de [Horizon UI](https://github.com/horizon-ui/horizon-ui-chakra) (licence MIT) : police DM Sans,
+violet `#422AFB`, cartes arrondies sans bordure, menu à barre verticale, page de connexion en deux colonnes. Il est
+réimplémenté sous forme de thème Material UI pour React Admin (`src/theme/horizonTheme.ts`), sans reprise de code.
 
 ## Prérequis
 
@@ -88,7 +94,9 @@ Tant que le secret n'est pas défini, l'étape de déploiement est ignorée (ave
 src/
 ├── api/          # Client HTTP (URL de l'API, jeton JWT, erreurs) et session
 ├── provider/     # Fournisseurs React Admin : authentification et données par ressource
-├── screen/       # Écrans : events, tickets, reservations, users
+├── layout/       # Mise en page (menu, barre du haut) et page de connexion
+├── screen/       # Écrans : dashboard, events, tickets, reservations, users
+├── theme/        # Thème inspiré d'Horizon UI (clair et sombre)
 ├── i18n/         # Traduction française
 ├── data-provider.ts  # Aiguillage des appels vers le fournisseur de chaque ressource
 └── App.tsx       # Déclaration des ressources
