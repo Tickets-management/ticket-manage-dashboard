@@ -1,8 +1,13 @@
-import { Admin, Resource } from 'react-admin';
+import { Admin, radiantDarkTheme, radiantLightTheme, Resource } from 'react-admin';
+import EventIcon from '@mui/icons-material/Event';
+import ConfirmationNumberIcon from '@mui/icons-material/ConfirmationNumber';
+import ReceiptLongIcon from '@mui/icons-material/ReceiptLong';
+import PeopleIcon from '@mui/icons-material/People';
 
 import { dataProvider } from './data-provider';
 import authProvider from './provider/auth-provider';
 import { i18nProvider } from './i18n/i18n-provider';
+import { Dashboard } from './screen/dashboard/Dashboard';
 import { UserList } from './screen/users/UserList';
 import { UserShow } from './screen/users/UserShow';
 import { UserEdit } from './screen/users/UserEdit';
@@ -24,12 +29,15 @@ function App() {
       dataProvider={dataProvider}
       authProvider={authProvider}
       i18nProvider={i18nProvider}
+      dashboard={Dashboard}
+      theme={radiantLightTheme}
+      darkTheme={radiantDarkTheme}
       requireAuth
     >
-      <Resource name="events" options={{ label: 'Événements' }} list={EventList} show={EventShow} edit={EventEdit} create={EventCreate} />
-      <Resource name="tickets" options={{ label: 'Billets' }} list={TicketList} show={TicketShow} edit={TicketEdit} />
-      <Resource name="reservations" options={{ label: 'Réservations' }} list={ReservationList} show={ReservationShow} edit={ReservationEdit} />
-      <Resource name="users" options={{ label: 'Utilisateurs' }} list={UserList} show={UserShow} edit={UserEdit} />
+      <Resource name="events" icon={EventIcon} options={{ label: 'Événements' }} list={EventList} show={EventShow} edit={EventEdit} create={EventCreate} />
+      <Resource name="tickets" icon={ConfirmationNumberIcon} options={{ label: 'Billets' }} list={TicketList} show={TicketShow} edit={TicketEdit} />
+      <Resource name="reservations" icon={ReceiptLongIcon} options={{ label: 'Réservations' }} list={ReservationList} show={ReservationShow} edit={ReservationEdit} />
+      <Resource name="users" icon={PeopleIcon} options={{ label: 'Utilisateurs' }} list={UserList} show={UserShow} edit={UserEdit} />
     </Admin>
   );
 }

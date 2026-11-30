@@ -19,7 +19,8 @@
     "ra-language-french": "^5.15.7",
     "react": "^19.3.1",
     "react-admin": "^5.15.7",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "recharts": "~3.10.1"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
