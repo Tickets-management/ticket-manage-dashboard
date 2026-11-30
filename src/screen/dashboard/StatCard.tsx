@@ -35,7 +35,18 @@ export const StatCard = ({ icon, label, value, detail, loading }: StatCardProps)
         <Typography variant="body2" sx={{ color: horizon.muted, fontWeight: 500 }}>
           {label}
         </Typography>
-        <Typography variant="h5" component="p" sx={{ fontWeight: 700, lineHeight: 1.3, letterSpacing: '-0.5px' }}>
+        <Typography
+          variant="h5"
+          component="p"
+          sx={{
+            fontWeight: 700,
+            lineHeight: 1.3,
+            letterSpacing: '-0.5px',
+            whiteSpace: 'nowrap',
+            // les montants longs (ex. 1 005 000 Ar) restent sur une ligne
+            fontSize: value && value.length > 9 ? { xs: '1.05rem', sm: '1.2rem' } : undefined,
+          }}
+        >
           {loading ? <Skeleton width={80} /> : value}
         </Typography>
         {detail && !loading && (
