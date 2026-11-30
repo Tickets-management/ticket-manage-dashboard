@@ -10,7 +10,7 @@ import { RankedBarChart } from './RankedBarChart';
 import { useDashboardStats } from './useDashboardStats';
 import { RESERVATION_STATUS_CHOICES } from '../reservations/reservationStatus';
 
-const number = (value: number) => value.toLocaleString('fr-FR');
+const number = (value: number) => value.toLocaleString('fr-FR').replace(/\u202f/g, '\u00a0');
 const ariary = (value: number) => `${number(value)} Ar`;
 const longDate = (iso: string) =>
   new Date(`${iso}T00:00:00`).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' });
@@ -52,7 +52,7 @@ export const Dashboard = () => {
           label="Places en vente"
           loading={loading}
           value={stats ? number(stats.remainingSeats) : undefined}
-          detail={stats ? `${number(stats.tickets)} types de billets` : undefined}
+          detail={stats ? `${number(stats.tickets)} billets différents` : undefined}
         />
         <StatCard
           icon={<ReceiptLongIcon />}
@@ -66,7 +66,7 @@ export const Dashboard = () => {
           label="Montant réservé"
           loading={loading}
           value={stats ? ariary(stats.bookedAmount) : undefined}
-          detail="réservations en attente ou validées"
+          detail="réservations actives"
         />
         <StatCard icon={<PeopleIcon />} label="Utilisateurs" loading={loading} value={stats ? number(stats.users) : undefined} />
       </Box>

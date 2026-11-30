@@ -1,4 +1,4 @@
-import { Admin, radiantDarkTheme, radiantLightTheme, Resource } from 'react-admin';
+import { Admin, Resource } from 'react-admin';
 import EventIcon from '@mui/icons-material/Event';
 import ConfirmationNumberIcon from '@mui/icons-material/ConfirmationNumber';
 import ReceiptLongIcon from '@mui/icons-material/ReceiptLong';
@@ -8,6 +8,9 @@ import { dataProvider } from './data-provider';
 import authProvider from './provider/auth-provider';
 import { i18nProvider } from './i18n/i18n-provider';
 import { Dashboard } from './screen/dashboard/Dashboard';
+import { AppLayout } from './layout/AppLayout';
+import { LoginPage } from './layout/LoginPage';
+import { horizonDarkTheme, horizonLightTheme } from './theme/horizonTheme';
 import { UserList } from './screen/users/UserList';
 import { UserShow } from './screen/users/UserShow';
 import { UserEdit } from './screen/users/UserEdit';
@@ -30,8 +33,10 @@ function App() {
       authProvider={authProvider}
       i18nProvider={i18nProvider}
       dashboard={Dashboard}
-      theme={radiantLightTheme}
-      darkTheme={radiantDarkTheme}
+      layout={AppLayout}
+      loginPage={LoginPage}
+      theme={horizonLightTheme}
+      darkTheme={horizonDarkTheme}
       requireAuth
     >
       <Resource name="events" icon={EventIcon} options={{ label: 'Événements' }} list={EventList} show={EventShow} edit={EventEdit} create={EventCreate} />

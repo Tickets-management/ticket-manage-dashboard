@@ -1,7 +1,8 @@
 import type { Theme } from '@mui/material/styles';
+import { horizon } from '../../theme/horizonTheme';
 
 /**
- * Couleur des barres (une seule série par graphique) : violet de la palette de référence,
- * validé en contraste sur la carte claire (#ffffff) et sombre (#151221) du thème Radiant.
+ * Couleur des barres (une seule série par graphique) : violet Horizon, validé en contraste
+ * sur la carte claire (#ffffff) et sombre (#111C44).
  */
-export const barColor = (theme: Theme) => (theme.palette.mode === 'dark' ? '#9887ef' : '#6a4ce2');
+export const barColor = (theme: Theme) => (theme.palette.mode === 'dark' ? horizon.brandDark : horizon.brand);

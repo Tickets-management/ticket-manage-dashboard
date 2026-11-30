@@ -10,7 +10,8 @@ interface RankedBarChartProps {
   emptyText: string;
 }
 
-const formatNumber = (value: number) => value.toLocaleString('fr-FR');
+// séparateur de milliers : espace insécable classique (l'espace fine de fr-FR n'existe pas dans DM Sans)
+const formatNumber = (value: number) => value.toLocaleString('fr-FR').replace(/\u202f/g, '\u00a0');
 
 /**
  * Barres horizontales sur une même ligne de base (une seule série) : la valeur est écrite au bout
